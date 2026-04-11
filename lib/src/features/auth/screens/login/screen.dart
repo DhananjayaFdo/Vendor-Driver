@@ -78,21 +78,20 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
   String get _fullPhone => '${selectedCountry.fullDialCode}${_phoneCtrl.text.trim()}';
 
   void _submit(AuthState state) {
-    // if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    // if (state.requestOtpSuccess) {
-    //   // Step 2 — verify OTP
-    //   _authBloc.add(
-    //     VerifyOtpEvent(
-    //       phoneNumber: _fullPhone,
-    //       otp: otpControllers.map((e) => e.text).join(),
-    //     ),
-    //   );
-    // } else {
-    //   // Step 1 — request OTP
-    //   _authBloc.add(LoginEvent(phoneNumber: _fullPhone));
-    // }
-    context.pushNamed(DriverHomeScreen.route);
+    if (state.requestOtpSuccess) {
+      // Step 2 — verify OTP
+      _authBloc.add(
+        VerifyOtpEvent(
+          phoneNumber: _fullPhone,
+          otp: otpControllers.map((e) => e.text).join(),
+        ),
+      );
+    } else {
+      // Step 1 — request OTP
+      _authBloc.add(LoginEvent(phoneNumber: _fullPhone));
+    }
   }
 
   @override
@@ -157,20 +156,27 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
                               // ── Phone field ────────────────────────────
                               Text('📱  Phone Number', style: context.textStyleLarge),
                               const SizedBox(height: 7),
-                              InternationalPhoneInput(
-                                padding: .zero,
-                                controller: _phoneCtrl,
-                                borderRadius: BorderRadius.circular(18),
-                                borderColor: AppColors.primaryLight,
-                                backgroundColor: AppColors.primary.withValues(alpha: .05),
-                                onChanged: (country, _) => setState(() => selectedCountry = country),
-                                autovalidateMode: AutovalidateMode.disabled,
-                                initialCountry: countries.firstWhereOrNull((e) => e.fullDialCode == '+94'),
-                                countrySelectorBackgroundColor: Colors.transparent,
-                                hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                  color: AppColors.grey60,
+                              IgnorePointer(
+                                ignoring: isOtpStep,
+                                child: Opacity(
+                                  opacity: isOtpStep ? 0.7 : 1.0,
+                                  child: InternationalPhoneInput(
+                                    padding: .zero,
+                                    controller: _phoneCtrl,
+                                    borderRadius: BorderRadius.circular(18),
+                                    borderColor: AppColors.primaryLight,
+                                    backgroundColor: AppColors.primary.withValues(alpha: .05),
+                                    onChanged: (country, _) => setState(() => selectedCountry = country),
+                                    autovalidateMode: AutovalidateMode.disabled,
+                                    initialCountry: countries.firstWhereOrNull((e) => e.fullDialCode == '+94'),
+                                    countrySelectorBackgroundColor: Colors.transparent,
+                                    hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                      color: AppColors.grey60,
+                                    ),
+                                    labelStyle: context.textStyleMedium,
+                                    isRequired: true,
+                                  ),
                                 ),
-                                labelStyle: context.textStyleMedium,
                               ),
 
                               // ── OTP fields (step 2) ────────────────────

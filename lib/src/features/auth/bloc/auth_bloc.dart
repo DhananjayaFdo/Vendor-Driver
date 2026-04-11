@@ -13,9 +13,11 @@ part 'auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthUsecase usecase;
+  final SecureStorageService storage;
   final ConnectivityCubit connectivity;
   AuthBloc({
     required this.usecase,
+    required this.storage,
     required this.connectivity,
   }) : super(AuthState()) {
     on<LoginEvent>(_onLogin);
@@ -40,7 +42,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       phoneNumber: event.phoneNumber,
     );
 
-    if (result.success && result.data != null) {
+    if (result.success) {
       emit(
         state.copyWithh(
           loginStatus: ApiResponseStatus.success,
@@ -75,7 +77,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       otp: event.otp,
     );
 
-    if (result.success && result.data != null) {
+    final accessToken = result.data!.accessToken ?? "";
+    final refreshToken = result.data?.refreshToken ?? "";
+    final userId = result.data?.user?.id ?? "";
+
+    if (result.success && result.data != null && accessToken.isNotEmpty && refreshToken.isNotEmpty && userId.isNotEmpty) {
+      await storage.writeData(Queries.accessToken, accessToken);
+      await storage.writeData(Queries.refreshToken, refreshToken);
+      await storage.writeData(Queries.userID, userId);
+
       emit(
         state.copyWithh(
           verifyOtpStatus: ApiResponseStatus.success,
@@ -87,7 +97,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(
         state.copyWithh(
           verifyOtpStatus: ApiResponseStatus.failure,
-          error: result.message ?? result.error?.message ?? "",
+          error: result.message ?? result.error?.message ?? "Login failed",
         ),
       );
     }

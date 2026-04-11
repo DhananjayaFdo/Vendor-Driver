@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:laundry_driver/src/core/constants/constants.dart';
+import 'package:laundry_driver/src/core/services/services.dart';
+import 'package:laundry_driver/src/features/auth/cubit/user_cubit.dart';
 import 'package:laundry_driver/src/features/screens.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -76,6 +79,25 @@ class AppRoutes {
         ],
       ),
     ],
+    redirect: (context, state) async {
+      final storage = getIt<SecureStorageService>();
+      final userCubit = getIt<UserCubit>();
+      final accessToken = await storage.readData(Queries.accessToken) ?? "";
+      final refreshToken = await storage.readData(Queries.refreshToken) ?? "";
+      final userId = await storage.readData(Queries.userID) ?? "";
+
+      if (accessToken.isEmpty || refreshToken.isEmpty || userId.isEmpty) {
+        return '/${LoginScreen.route}';
+      }
+
+      final response = await userCubit.getUser();
+
+      if (response) {
+        return '/${DriverHomeScreen.route}';
+      }
+
+      return '/${LoginScreen.route}';
+    },
   );
 }
 

@@ -27,5 +27,5 @@ void setupGetIt() {
   getIt.registerLazySingleton<AuthRemoteDataSource>(() => AuthRemoteDataSource(dio: getIt<DioService>()));
   getIt.registerLazySingleton<AuthRepository>(() => AuthDataSourceImpl(source: getIt<AuthRemoteDataSource>()));
   getIt.registerLazySingleton<AuthUsecase>(() => AuthUsecase(authRepository: getIt<AuthRepository>()));
-  getIt.registerLazySingleton<AuthBloc>(() => AuthBloc(usecase: getIt(), connectivity: getIt()));
+  getIt.registerLazySingleton<AuthBloc>(() => AuthBloc(usecase: getIt(), storage: getIt(), connectivity: getIt()));
 }

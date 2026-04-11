@@ -52,7 +52,7 @@ class DioService {
 
           //? onResponse ----
           onResponse: (response, handler) async {
-            log('DIO - onResponse');
+            log('DIO - onResponse: ${response.data}');
             try {
               if (response.statusCode == 200) {
                 // Safely decode response data
@@ -84,7 +84,7 @@ class DioService {
 
           //? onError ----
           onError: (error, handler) async {
-            // log('onError: ${error.message}');
+            log('onError: ${error.response?.data}');
 
             Future<void> retry() async {
               try {

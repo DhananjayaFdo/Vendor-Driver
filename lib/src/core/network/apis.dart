@@ -3,10 +3,10 @@ import 'package:laundry_driver/src/core/constants/constants.dart';
 class Apis {
   //auth
   static const driverReqOTP = "api/v1/auth/driver/request-otp";
-  static const refresh = "api/v1/auth/refresh";
-  static const userGet = "api/v1/vendor/profile";
+  static const refresh = "api/v1/auth/auth/refresh";
+  static const userGet = "api/v1/driver/profile";
   static const dashboardStats = "api/v1/vendor/dashboard";
-  static const verifyOtp = "api/v1/driver/verify-otp";
+  static const verifyOtp = "api/v1/auth/driver/verify-otp";
 
   //services
   static const listServices = "api/v1/vendor/services";
